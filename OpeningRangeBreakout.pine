@@ -1,0 +1,103 @@
+//@version=6
+
+indicator("BaoBullsBears - Opening Range Breakout", overlay = true)
+
+//=============================================================================
+// SETTINGS
+//=============================================================================
+
+groupORB = "ORB Settings"
+
+inputMax = input.int(
+     5,
+     title = "ORB Total Time (Minutes)",
+     minval = 1,
+     group = groupORB
+     )
+
+sess = input.session(
+     "0915-0920",
+     title = "Session Time",
+     group = groupORB
+     )
+
+timezoneInput = input.string(
+     "America/New_York",
+     title = "Timezone",
+     options = [
+         "America/New_York",
+         "America/Chicago",
+         "America/Denver",
+         "America/Los_Angeles",
+         "Europe/London",
+         "Europe/Berlin",
+         "Asia/Tokyo",
+         "Asia/Hong_Kong",
+         "Asia/Singapore",
+         "Australia/Sydney",
+         "UTC"
+     ],
+     group = groupORB,
+     tooltip = "Default is New York time. The ORB session will use this timezone regardless of your chart's displayed timezone."
+     )
+
+//=============================================================================
+// SESSION
+//=============================================================================
+
+t = time(
+     timeframe.period,
+     sess + ":1234567",
+     timezoneInput
+     )
+
+hide =
+     timeframe.isintraday and
+     timeframe.multiplier <= inputMax
+
+inSession = not na(t)
+
+isFirst =
+     inSession and
+     not inSession[1]
+
+//=============================================================================
+// ORB HIGH / LOW
+//=============================================================================
+
+var float orbHigh = na
+var float orbLow = na
+
+if isFirst
+    orbHigh := high
+    orbLow := low
+
+else
+    orbHigh := orbHigh[1]
+    orbLow := orbLow[1]
+
+if inSession and high > orbHigh
+    orbHigh := high
+
+if inSession and low < orbLow
+    orbLow := low
+
+//=============================================================================
+// PLOTS
+//=============================================================================
+
+plot(
+     hide ? orbHigh : na,
+     title = "ORB High",
+     style = plot.style_line,
+     color = orbHigh[1] != orbHigh ? na : color.green,
+     linewidth = 2
+     )
+
+plot(
+     hide ? orbLow : na,
+     title = "ORB Low",
+     style = plot.style_line,
+     color = orbLow[1] != orbLow ? na : color.red,
+     linewidth = 2
+     )
